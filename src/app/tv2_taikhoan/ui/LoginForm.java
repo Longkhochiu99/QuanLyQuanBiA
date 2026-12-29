@@ -121,8 +121,7 @@ public class LoginForm extends javax.swing.JFrame {
     }//GEN-LAST:event_pwdMatKhauActionPerformed
 
     private void btnDangNhapActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDangNhapActionPerformed
-        // TODO (TV 2): Kiểm tra rỗng, gọi TaiKhoanDAO.dangNhap(...),
-        // giới hạn sai 3 lần, thành công thì dispose() và mở MainForm
+
     }//GEN-LAST:event_btnDangNhapActionPerformed
 
     private void btnThoatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnThoatActionPerformed

@@ -1,12 +1,10 @@
 package app.tv1_nentang.db;
 
 import java.sql.Connection;
+import java.sql.DriverManager;
 import java.sql.SQLException;
 
-/**
- * TV 1: Lớp kết nối CSDL MySQL dùng chung cho toàn dự án.
- * (Khung rỗng - TV 1 tự viết phần kết nối bên trong getConnection())
- */
+
 public class DBConnect {
 
     private static final String URL = "jdbc:mysql://localhost:3306/quanly_bia"
@@ -16,7 +14,13 @@ public class DBConnect {
     private static final String PASS = "";
 
     public static Connection getConnection() throws SQLException {
-        // TODO (TV 1): Trả về DriverManager.getConnection(URL, USER, PASS);
-        return null;
+        return DriverManager.getConnection(URL, USER, PASS);
     }
+    public static void main(String[] args) {
+    try (Connection con = getConnection()) {
+        System.out.println("Kết nối thành công: " + (con != null));
+    } catch (SQLException e) {
+        System.out.println("Lỗi kết nối: " + e.getMessage());
+    }
+}
 }
