@@ -194,7 +194,7 @@ public class MainForm extends javax.swing.JFrame {
     }//GEN-LAST:event_btnBanBiaActionPerformed
 
     private void btnDichVuActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDichVuActionPerformed
-        // TODO (TV 1): ((CardLayout) pnlContent.getLayout()).show(pnlContent, CARD_DICH_VU);
+
     }//GEN-LAST:event_btnDichVuActionPerformed
 
     private void btnTaiKhoanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTaiKhoanActionPerformed
