@@ -1,6 +1,7 @@
 package app.tv1_nentang.db;
 
 import java.sql.Connection;
+import java.sql.DriverManager;
 import java.sql.SQLException;
 
 /**
@@ -17,6 +18,7 @@ public class DBConnect {
 
     public static Connection getConnection() throws SQLException {
         // TODO (TV 1): Trả về DriverManager.getConnection(URL, USER, PASS);
-        return null;
+        return DriverManager.getConnection(URL, USER, PASS);
+        //return null;
     }
 }
