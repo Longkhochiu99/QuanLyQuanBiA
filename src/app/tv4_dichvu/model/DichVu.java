@@ -1,5 +1,8 @@
 package app.tv4_dichvu.model;
 
+/**
+ * TV 4: Model ánh xạ bảng dich_vu.
+ */
 public class DichVu {
 
     private String maDV;

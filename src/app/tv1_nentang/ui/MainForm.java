@@ -2,6 +2,8 @@ package app.tv1_nentang.ui;
 
 import app.tv1_nentang.util.UITheme;
 import app.tv2_taikhoan.ui.TaiKhoanForm;
+import app.tv1_nentang.util.FormatUtil;
+import app.tv2_taikhoan.ui.LoginForm;
 import app.tv3_banbia.ui.BanBiaForm;
 import app.tv4_dichvu.ui.DichVuForm;
 import app.tv5_phienchoi.ui.PhienChoiForm;
@@ -44,6 +46,7 @@ public class MainForm extends javax.swing.JFrame {
 
     private void phanQuyenMenu(String vaiTro) {
         // TODO (TV 1): Ẩn/khóa các nút chỉ dành cho ADMIN nếu vaiTro là NHAN_VIEN
+        
     }
 
     /**
@@ -186,29 +189,32 @@ public class MainForm extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnPhienChoiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPhienChoiActionPerformed
-        // TODO (TV 1): ((CardLayout) pnlContent.getLayout()).show(pnlContent, CARD_PHIEN_CHOI);
+        ((CardLayout) pnlContent.getLayout()).show(pnlContent, CARD_PHIEN_CHOI);
     }//GEN-LAST:event_btnPhienChoiActionPerformed
 
     private void btnBanBiaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBanBiaActionPerformed
-        // TODO (TV 1): ((CardLayout) pnlContent.getLayout()).show(pnlContent, CARD_BAN_BIA);
+        ((CardLayout) pnlContent.getLayout()).show(pnlContent, CARD_BAN_BIA);
     }//GEN-LAST:event_btnBanBiaActionPerformed
 
     private void btnDichVuActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDichVuActionPerformed
-
+        ((CardLayout) pnlContent.getLayout()).show(pnlContent, CARD_DICH_VU);
     }//GEN-LAST:event_btnDichVuActionPerformed
 
     private void btnTaiKhoanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTaiKhoanActionPerformed
-        // TODO (TV 1): ((CardLayout) pnlContent.getLayout()).show(pnlContent, CARD_TAI_KHOAN);
+        ((CardLayout) pnlContent.getLayout()).show(pnlContent, CARD_TAI_KHOAN);
     }//GEN-LAST:event_btnTaiKhoanActionPerformed
 
     private void btnDangXuatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDangXuatActionPerformed
         // TODO (TV 1): Xác nhận đăng xuất, dispose() và mở lại LoginForm
+        if (FormatUtil.showConfirm(this, "Bạn có chắc muốn đăng xuất?")) {
+        dispose();
+        new LoginForm().setVisible(true);
+    }
     }//GEN-LAST:event_btnDangXuatActionPerformed
 
     public static void main(String[] args) {
         java.awt.EventQueue.invokeLater(() -> new MainForm().setVisible(true));
     }
-
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnBanBia;
     private javax.swing.JButton btnDangXuat;

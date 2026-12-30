@@ -1,7 +1,12 @@
 package app.tv1_nentang.util;
 
 import java.awt.Component;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
+import javax.swing.JOptionPane;
 
 /**
  * TV 1: Lớp hàm định dạng & hộp thoại thông báo dùng chung.
@@ -9,29 +14,39 @@ import java.time.LocalDateTime;
  */
 public final class FormatUtil {
 
+    private static final DateTimeFormatter DATE_TIME_FMT
+            = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+
     private FormatUtil() {
     }
 
     public static String formatTien(double soTien) {
-        // TODO (TV 1): Định dạng số tiền VNĐ, ví dụ "60.000 đ"
-        return "";
+        DecimalFormatSymbols symbols = new DecimalFormatSymbols(Locale.getDefault());
+        symbols.setGroupingSeparator('.');
+        DecimalFormat df = new DecimalFormat("#,##0", symbols);
+        return df.format(soTien) + " đ";
     }
 
     public static String formatNgayGio(LocalDateTime thoiGian) {
-        // TODO (TV 1): Định dạng ngày giờ "dd/MM/yyyy HH:mm"
-        return "";
+        if (thoiGian == null) {
+            return "";
+        }
+        return thoiGian.format(DATE_TIME_FMT);
     }
 
     public static void showInfo(Component parent, String message) {
-        // TODO (TV 1): Hiển thị JOptionPane.INFORMATION_MESSAGE
+        JOptionPane.showMessageDialog(parent, message, "Thông báo",
+                JOptionPane.INFORMATION_MESSAGE);
     }
 
     public static void showError(Component parent, String message) {
-        // TODO (TV 1): Hiển thị JOptionPane.ERROR_MESSAGE
+        JOptionPane.showMessageDialog(parent, message, "Lỗi",
+                JOptionPane.ERROR_MESSAGE);
     }
 
     public static boolean showConfirm(Component parent, String message) {
-        // TODO (TV 1): Hiển thị JOptionPane.showConfirmDialog (YES_NO_OPTION)
-        return false;
+        int choice = JOptionPane.showConfirmDialog(parent, message, "Xác nhận",
+                JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
+        return choice == JOptionPane.YES_OPTION;
     }
 }

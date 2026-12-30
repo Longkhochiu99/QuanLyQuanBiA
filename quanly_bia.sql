@@ -98,29 +98,6 @@ INSERT INTO dich_vu (ma_dv, ten_dv, loai_dv, don_gia, so_luong_ton, trang_thai) 
 ('DV06', 'Khô gà lá chanh',  'Đồ ăn',   30000, 25, 'CON_HANG'),
 ('DV07', 'Khăn lạnh',        'Khác',     5000, 100,'CON_HANG');
 
--- 15 dữ liệu dịch vụ bổ sung
-INSERT INTO dich_vu (ma_dv, ten_dv, loai_dv, don_gia, so_luong_ton, trang_thai) VALUES
-('DV08', 'Pepsi',                 'Đồ uống', 15000, 45, 'CON_HANG'),
-('DV09', '7Up',                   'Đồ uống', 15000, 40, 'CON_HANG'),
-('DV10', 'Mirinda cam',           'Đồ uống', 15000, 35, 'CON_HANG'),
-('DV11', 'Trà xanh 0 độ',         'Đồ uống', 15000, 40, 'CON_HANG'),
-('DV12', 'C2 trà xanh',           'Đồ uống', 12000, 50, 'CON_HANG'),
-('DV13', 'Number 1',              'Đồ uống', 15000, 30, 'CON_HANG'),
-('DV14', 'Nước khoáng Lavie',     'Đồ uống', 10000, 55, 'CON_HANG'),
-('DV15', 'Cà phê đóng chai',      'Đồ uống', 18000, 25, 'CON_HANG'),
-('DV16', 'Mì tôm bò',             'Đồ ăn',   25000, 30, 'CON_HANG'),
-('DV17', 'Mì tôm xúc xích',       'Đồ ăn',   30000, 35, 'CON_HANG'),
-('DV18', 'Bánh mì xúc xích',      'Đồ ăn',   20000, 20, 'CON_HANG'),
-('DV19', 'Snack khoai tây',       'Đồ ăn',   12000, 40, 'CON_HANG'),
-('DV20', 'Hướng dương',           'Đồ ăn',   15000, 30, 'CON_HANG'),
-('DV21', 'Kẹo cao su',            'Khác',     5000, 50, 'CON_HANG'),
-('DV22', 'Khăn giấy',             'Khác',     5000, 100,'CON_HANG');
-INSERT INTO dich_vu
-(ma_dv, ten_dv, loai_dv, don_gia, so_luong_ton, trang_thai)
-VALUES
-('VIP999', 'Đào k77 UTT', 'Khác', 4000000, 3, 'CON_HANG'),
-('VIP666', 'Giảng viên UTT đùi to', 'Khác', 5000000, 0, 'NGUNG_BAN');
-
 -- 1 hóa đơn đang mở mẫu ở B01 (tương ứng trạng thái DANG_CHOI của B01)
 INSERT INTO hoa_don (ma_hd, ma_ban, ten_dn, gio_bat_dau, gio_ket_thuc, tien_ban, tien_dv, tong_tien, trang_thai) VALUES
 (1, 'B01', 'nv01', NOW() - INTERVAL 45 MINUTE, NULL, 0, 55000, 55000, 'MO');
@@ -128,10 +105,3 @@ INSERT INTO hoa_don (ma_hd, ma_ban, ten_dn, gio_bat_dau, gio_ket_thuc, tien_ban,
 INSERT INTO ct_hoa_don (ma_hd, ma_dv, so_luong, don_gia) VALUES
 (1, 'DV01', 2, 15000),
 (1, 'DV05', 1, 25000);
-
-ALTER TABLE ct_hoa_don DROP FOREIGN KEY fk_ct_dv;
-
-ALTER TABLE ct_hoa_don
-ADD CONSTRAINT fk_ct_dv
-FOREIGN KEY (ma_dv) REFERENCES dich_vu(ma_dv)
-ON UPDATE CASCADE;

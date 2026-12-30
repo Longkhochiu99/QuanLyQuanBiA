@@ -1,16 +1,57 @@
 package app.tv3_banbia.ui;
 
+import app.tv1_nentang.util.FormatUtil;
 import app.tv1_nentang.util.UITheme;
+import app.tv3_banbia.dao.BanBiaDAO;
+import app.tv3_banbia.model.BanBia;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.ListSelectionModel;
+import javax.swing.table.DefaultTableModel;
 
 /**
  * TV 3: Màn hình quản lý bàn bi-a - có file BanBiaForm.form để kéo thả trong NetBeans.
  * (Khung rỗng - TV 3 tự viết code bên trong các hàm TODO)
  */
-public class BanBiaForm extends javax.swing.JPanel {
-
-    public BanBiaForm() {
+public class BanBiaForm extends javax.swing.JPanel 
+{
+    private final BanBiaDAO dao = new BanBiaDAO();
+    private List<BanBia> danhSachHienTai = new ArrayList<>();
+    private boolean laAdmin = true;
+    
+    public BanBiaForm() 
+    {
         initComponents();
         UITheme.styleTable(tblBanBia);
+        tblBanBia.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        tblBanBia.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent evt) {
+                int row = tblBanBia.getSelectedRow();
+                if (row < 0 || row >= danhSachHienTai.size()) {
+                    return;
+                }
+                BanBia b = danhSachHienTai.get(row);
+                txtMaBan.setText(b.getMaBan());
+                txtTenBan.setText(b.getTenBan());
+                cboLoaiBan.setSelectedItem(b.getLoaiBan());
+                double gia = b.getGiaGio();
+                txtGiaGio.setText(gia == (long) gia
+                        ? String.valueOf((long) gia)
+                        : String.valueOf(gia));
+                cboTrangThai.setSelectedItem(b.getTrangThai());
+                txtMaBan.setEditable(false);
+            }
+        });
+
+        // Nhấn Enter ở ô tìm kiếm sẽ chạy luôn nút Tìm
+        txtTim.addActionListener(evt -> btnTimActionPerformed(evt));
+
+        // Tải danh sách bàn ngay khi mở màn hình
+        btnLamMoiActionPerformed(null);
     }
 
     /**
@@ -195,7 +236,6 @@ public class BanBiaForm extends javax.swing.JPanel {
 
         add(pnlCenter, java.awt.BorderLayout.CENTER);
 
-        lblTongSo.setFont(new java.awt.Font("Segoe UI", 0, 12)); // NOI18N
         lblTongSo.setForeground(new java.awt.Color(100, 116, 139));
         lblTongSo.setText("Tổng số: 0 bàn");
         add(lblTongSo, java.awt.BorderLayout.SOUTH);
@@ -203,22 +243,252 @@ public class BanBiaForm extends javax.swing.JPanel {
 
     private void btnThemActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnThemActionPerformed
         // TODO (TV 3): Validate (rỗng, giá > 0), bắt lỗi trùng mã 1062 và gọi BanBiaDAO.them(...)
+        if (!laAdmin) {
+            FormatUtil.showError(this, "Chỉ ADMIN mới có quyền thêm bàn!");
+            return;
+        }
+        if (tblBanBia.getSelectedRow() >= 0) {
+            FormatUtil.showInfo(this, "Hãy bấm nút \"Làm mới\" trước khi thêm bàn mới!");
+            return;
+        }
+
+        String maBan = txtMaBan.getText().trim();
+        String tenBan = txtTenBan.getText().trim();
+        String giaGioStr = txtGiaGio.getText().trim();
+
+        if (maBan.isEmpty()) {
+            FormatUtil.showError(this, "Vui lòng nhập mã bàn!");
+            txtMaBan.requestFocus();
+            return;
+        }
+        if (maBan.length() > 10) {
+            FormatUtil.showError(this, "Mã bàn tối đa 10 ký tự!");
+            txtMaBan.requestFocus();
+            return;
+        }
+        if (tenBan.isEmpty()) {
+            FormatUtil.showError(this, "Vui lòng nhập tên bàn!");
+            txtTenBan.requestFocus();
+            return;
+        }
+        if (tenBan.length() > 50) {
+            FormatUtil.showError(this, "Tên bàn tối đa 50 ký tự!");
+            txtTenBan.requestFocus();
+            return;
+        }
+        if (giaGioStr.isEmpty()) {
+            FormatUtil.showError(this, "Vui lòng nhập giá / giờ!");
+            txtGiaGio.requestFocus();
+            return;
+        }
+
+        double giaGio;
+        try {
+            giaGio = Double.parseDouble(giaGioStr);
+        } catch (NumberFormatException ex) {
+            FormatUtil.showError(this, "Giá / giờ phải là số hợp lệ (ví dụ: 60000)!");
+            txtGiaGio.requestFocus();
+            return;
+        }
+        if (!Double.isFinite(giaGio) || giaGio <= 0 || giaGio > 99999999) {
+            FormatUtil.showError(this, "Giá / giờ phải lớn hơn 0 và nhỏ hơn 100.000.000!");
+            txtGiaGio.requestFocus();
+            return;
+        }
+
+        String loaiBan = String.valueOf(cboLoaiBan.getSelectedItem());
+        String trangThai = String.valueOf(cboTrangThai.getSelectedItem());
+        BanBia ban = new BanBia(maBan, tenBan, loaiBan, giaGio, trangThai);
+
+        try {
+            if (dao.them(ban)) {
+                FormatUtil.showInfo(this, "Thêm bàn thành công!");
+                btnLamMoiActionPerformed(null);
+            } else {
+                FormatUtil.showError(this, "Không thể thêm bàn!");
+            }
+        } catch (SQLException ex) {
+            if (ex.getErrorCode() == 1062) {
+                FormatUtil.showError(this, "Mã bàn '" + maBan + "' đã tồn tại!");
+                txtMaBan.requestFocus();
+            } else {
+                FormatUtil.showError(this, "Lỗi khi thêm bàn:\n" + ex.getMessage());
+            }
+        }
     }//GEN-LAST:event_btnThemActionPerformed
 
     private void btnSuaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSuaActionPerformed
         // TODO (TV 3): Validate dữ liệu và gọi BanBiaDAO.sua(...)
+        if (!laAdmin) {
+            FormatUtil.showError(this, "Chỉ ADMIN mới có quyền sửa bàn!");
+            return;
+        }
+        if (tblBanBia.getSelectedRow() < 0) {
+            FormatUtil.showInfo(this, "Vui lòng chọn một bàn trên bảng trước khi sửa!");
+            return;
+        }
+
+        String maBan = txtMaBan.getText().trim();
+        String tenBan = txtTenBan.getText().trim();
+        String giaGioStr = txtGiaGio.getText().trim();
+
+        if (tenBan.isEmpty()) {
+            FormatUtil.showError(this, "Vui lòng nhập tên bàn!");
+            txtTenBan.requestFocus();
+            return;
+        }
+        if (tenBan.length() > 50) {
+            FormatUtil.showError(this, "Tên bàn tối đa 50 ký tự!");
+            txtTenBan.requestFocus();
+            return;
+        }
+        if (giaGioStr.isEmpty()) {
+            FormatUtil.showError(this, "Vui lòng nhập giá / giờ!");
+            txtGiaGio.requestFocus();
+            return;
+        }
+
+        double giaGio;
+        try {
+            giaGio = Double.parseDouble(giaGioStr);
+        } catch (NumberFormatException ex) {
+            FormatUtil.showError(this, "Giá / giờ phải là số hợp lệ (ví dụ: 60000)!");
+            txtGiaGio.requestFocus();
+            return;
+        }
+        if (!Double.isFinite(giaGio) || giaGio <= 0 || giaGio > 99999999) {
+            FormatUtil.showError(this, "Giá / giờ phải lớn hơn 0 và nhỏ hơn 100.000.000!");
+            txtGiaGio.requestFocus();
+            return;
+        }
+
+        String loaiBan = String.valueOf(cboLoaiBan.getSelectedItem());
+        String trangThai = String.valueOf(cboTrangThai.getSelectedItem());
+        BanBia ban = new BanBia(maBan, tenBan, loaiBan, giaGio, trangThai);
+
+        try {
+            if (dao.sua(ban)) {
+                FormatUtil.showInfo(this, "Cập nhật thông tin bàn thành công!");
+                btnLamMoiActionPerformed(null);
+            } else {
+                FormatUtil.showError(this, "Không tìm thấy mã bàn '" + maBan + "'!");
+            }
+        } catch (SQLException ex) {
+            FormatUtil.showError(this, "Lỗi khi sửa bàn:\n" + ex.getMessage());
+        }
     }//GEN-LAST:event_btnSuaActionPerformed
 
     private void btnXoaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnXoaActionPerformed
         // TODO (TV 3): Chặn xóa bàn DANG_CHOI, xác nhận và gọi BanBiaDAO.xoa(...)
+        if (!laAdmin) {
+            FormatUtil.showError(this, "Chỉ ADMIN mới có quyền sửa bàn!");
+            return;
+        }
+        if (tblBanBia.getSelectedRow() < 0) {
+            FormatUtil.showInfo(this, "Vui lòng chọn một bàn trên bảng trước khi sửa!");
+            return;
+        }
+        String maBan = txtMaBan.getText().trim();
+        String tenBan = txtTenBan.getText().trim();
+        String giaGioStr = txtGiaGio.getText().trim();
+
+        if (tenBan.isEmpty()) {
+            FormatUtil.showError(this, "Vui lòng nhập tên bàn!");
+            txtTenBan.requestFocus();
+            return;
+        }
+        if (tenBan.length() > 50) {
+            FormatUtil.showError(this, "Tên bàn tối đa 50 ký tự!");
+            txtTenBan.requestFocus();
+            return;
+        }
+        if (giaGioStr.isEmpty()) {
+            FormatUtil.showError(this, "Vui lòng nhập giá / giờ!");
+            txtGiaGio.requestFocus();
+            return;
+        }
+
+        double giaGio;
+        try {
+            giaGio = Double.parseDouble(giaGioStr);
+        } catch (NumberFormatException ex) {
+            FormatUtil.showError(this, "Giá / giờ phải là số hợp lệ (ví dụ: 60000)!");
+            txtGiaGio.requestFocus();
+            return;
+        }
+        if (!Double.isFinite(giaGio) || giaGio <= 0 || giaGio > 99999999) {
+            FormatUtil.showError(this, "Giá / giờ phải lớn hơn 0 và nhỏ hơn 100.000.000!");
+            txtGiaGio.requestFocus();
+            return;
+        }
+
+        String loaiBan = String.valueOf(cboLoaiBan.getSelectedItem());
+        String trangThai = String.valueOf(cboTrangThai.getSelectedItem());
+        BanBia ban = new BanBia(maBan, tenBan, loaiBan, giaGio, trangThai);
+
+        try {
+            if (dao.sua(ban)) {
+                FormatUtil.showInfo(this, "Cập nhật thông tin bàn thành công!");
+                btnLamMoiActionPerformed(null);
+            } else {
+                FormatUtil.showError(this, "Không tìm thấy mã bàn '" + maBan + "'!");
+            }
+        } catch (SQLException ex) {
+            FormatUtil.showError(this, "Lỗi khi sửa bàn:\n" + ex.getMessage());
+        }
     }//GEN-LAST:event_btnXoaActionPerformed
 
     private void btnLamMoiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLamMoiActionPerformed
         // TODO (TV 3): Xóa trắng form, mở khóa txtMaBan, bỏ chọn dòng bảng
+        txtMaBan.setText("");
+        txtTenBan.setText("");
+        txtGiaGio.setText("");
+        txtTim.setText("");
+        cboLoaiBan.setSelectedIndex(0);
+        cboTrangThai.setSelectedIndex(0);
+        tblBanBia.clearSelection();
+        txtMaBan.setEditable(laAdmin);
+
+        try {
+            danhSachHienTai = dao.layTatCa();
+            DefaultTableModel model = (DefaultTableModel) tblBanBia.getModel();
+            model.setRowCount(0);
+            for (BanBia b : danhSachHienTai) {
+                model.addRow(new Object[]{
+                    b.getMaBan(),
+                    b.getTenBan(),
+                    b.getLoaiBan(),
+                    FormatUtil.formatTien(b.getGiaGio()),
+                    b.getTrangThai()
+                });
+            }
+            lblTongSo.setText("Tổng số: " + danhSachHienTai.size() + " bàn");
+        } catch (SQLException ex) {
+            lblTongSo.setText("Lỗi kết nối CSDL");
+            FormatUtil.showError(this, "Không thể tải danh sách bàn:\n" + ex.getMessage());
+        }
     }//GEN-LAST:event_btnLamMoiActionPerformed
 
     private void btnTimActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTimActionPerformed
         // TODO (TV 3): Tìm kiếm theo txtTim qua BanBiaDAO.timKiem(...)
+        String tuKhoa = txtTim.getText().trim();
+        try {
+            danhSachHienTai = dao.timKiem(tuKhoa);
+            DefaultTableModel model = (DefaultTableModel) tblBanBia.getModel();
+            model.setRowCount(0);
+            for (BanBia b : danhSachHienTai) {
+                model.addRow(new Object[]{
+                    b.getMaBan(),
+                    b.getTenBan(),
+                    b.getLoaiBan(),
+                    FormatUtil.formatTien(b.getGiaGio()),
+                    b.getTrangThai()
+                });
+            }
+            lblTongSo.setText("Tổng số: " + danhSachHienTai.size() + " bàn");
+        } catch (SQLException ex) {
+            FormatUtil.showError(this, "Lỗi khi tìm kiếm:\n" + ex.getMessage());
+        }
     }//GEN-LAST:event_btnTimActionPerformed
 
     public static void main(String[] args) {
